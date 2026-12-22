@@ -205,8 +205,10 @@ export class AppUpdateService {
 
         if (this.supportedSelfUpdate) {
             this.updater = this.resolveUpdater(options.updater);
-            this.updater.autoDownload = false;
-            this.updater.autoInstallOnAppQuit = false;
+            // ExtremeOTT Simple: a Live version in the panel downloads by
+            // itself and installs when the app is closed.
+            this.updater.autoDownload = true;
+            this.updater.autoInstallOnAppQuit = true;
             this.attachUpdaterEvents(this.updater);
         }
     }

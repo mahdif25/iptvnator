@@ -10,12 +10,9 @@ import {
     postPublic,
     refreshConfig,
 } from './extremeott-api';
-import {
-    Kind,
-    catalogue,
-    forgetCatalogues,
-    otherSources,
-} from './extremeott-catalogue';
+import { onCurrentHost, pairedHostFailed, pairedHosts } from './extremeott-hosts';
+import { ensureLiveGroups, forgetLayout, layout } from './extremeott-layout';
+import { considerUpdate } from './extremeott-updates';
 import {
     liveSourceFailed,
     liveSourceUrl,
@@ -34,6 +31,9 @@ import {
 
 const logger = createLogger('ExtremeOtt');
 const CHANGED = 'EXTREMEOTT_CHANGED';
+/** The address itself is down (never a cancelled request or a refusal by the Server). */
+const UNREACHABLE =
+    /ERR_(CONNECTION_(REFUSED|TIMED_OUT|RESET|CLOSED)|NAME_NOT_RESOLVED|ADDRESS_UNREACHABLE|TIMED_OUT|SSL_PROTOCOL_ERROR|CERT_)/;
 
 let pairing: { code: string; deviceSecret: string } | null = null;
 let timer: NodeJS.Timeout | null = null;
@@ -42,11 +42,12 @@ let timer: NodeJS.Timeout | null = null;
 function account() {
     const config = savedConfig();
     const line = config?.line;
-    if (!config || !line?.username || !line?.password || !config.serverHost) {
+    const serverUrl = pairedHosts()[0];
+    if (!config || !line?.username || !line?.password || !serverUrl) {
         return null;
     }
     return {
-        serverUrl: config.serverHost,
+        serverUrl,
         username: line.username,
         password: line.password,
         status: line.status ?? '',
@@ -76,8 +77,9 @@ function fail(error: unknown) {
 function accept(token: string, config: ExtremeOttConfig) {
     setDeviceToken(token);
     saveConfig(config);
-    forgetCatalogues();
+    forgetLayout();
     schedule();
+    considerUpdate(config);
     notify('paired');
     return { ok: true as const, status: 'paired' as const, account: account() };
 }
@@ -92,9 +94,10 @@ async function check(): Promise<void> {
             (command) => command?.type === 'reload_playlist'
         );
         if (reload || (before != null && config.playlistVersion !== before)) {
-            forgetCatalogues();
+            forgetLayout();
             notify('playlist');
         }
+        considerUpdate(config);
     } catch (error) {
         if (error instanceof ExtremeOttError && error.status === 401) {
             notify('unpaired');
@@ -110,9 +113,9 @@ function schedule(): void {
     timer = setInterval(() => void check(), seconds * 1000);
 }
 
-/** The address a player should really open: the chosen source of a merged channel, with the device pass. */
+/** The address a player should really open: the address in use now, the chosen source of the channel, the device pass. */
 export function routeUrl(url: string): string {
-    return passUrl(liveSourceUrl(url));
+    return passUrl(liveSourceUrl(onCurrentHost(url)));
 }
 
 /**
@@ -142,6 +145,13 @@ function installPlaybackRouting(): void {
     session.defaultSession.webRequest.onCompleted(filter, (details) => {
         const moved = liveSourceFailed(details.url, details.statusCode);
         if (moved != null) notify('source', moved);
+    });
+    session.defaultSession.webRequest.onErrorOccurred(filter, (details) => {
+        if (!UNREACHABLE.test(details.error)) return;
+        const line = savedConfig()?.line;
+        if (isOwnLineUrl(details.url, line?.username, line?.password)) {
+            pairedHostFailed(details.url);
+        }
     });
 }
 
@@ -198,30 +208,22 @@ export function bootstrapExtremeOttEvents(): void {
 
     ipcMain.handle('EXTREMEOTT_UNPAIR', () => {
         clearSession();
-        forgetCatalogues();
+        forgetLayout();
         if (timer) clearInterval(timer);
         timer = null;
         return { ok: true as const };
     });
 
-    ipcMain.handle(
-        'EXTREMEOTT_SOURCES',
-        async (_event, kind: Kind, id: number) => {
-            try {
-                if (!deviceToken()) return [];
-                return await otherSources(kind, Number(id));
-            } catch {
-                return [];
-            }
-        }
-    );
+    // Films are matched by the app's own multi-source search; kept so an
+    // older window never fails on a missing channel.
+    ipcMain.handle('EXTREMEOTT_SOURCES', () => []);
 
     ipcMain.handle('EXTREMEOTT_CHECK', () => check());
 
     ipcMain.handle('EXTREMEOTT_LIVE_SOURCES', async (_event, id: number) => {
         if (!deviceToken()) return null;
-        // After a restart the app shows its saved list: load ours once.
-        if (!liveSources(id)) await catalogue('live').catch(() => null);
+        // After a restart the app shows its saved list: build the groups once.
+        await ensureLiveGroups();
         return liveSources(id);
     });
 
@@ -234,6 +236,6 @@ export function bootstrapExtremeOttEvents(): void {
     if (deviceToken()) {
         schedule();
         void check();
-        void catalogue('live').catch(() => null);
+        void layout();
     }
 }

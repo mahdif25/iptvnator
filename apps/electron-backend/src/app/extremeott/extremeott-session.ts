@@ -15,7 +15,11 @@ export interface ExtremeOttConfig {
     devicePass?: string;
     devicePassParam?: string;
     serverHost?: string;
+    /** The fast address for our own apps; tried before the classic one. */
+    appServerHost?: string;
     streamHosts?: string[];
+    /** The Live version in the panel's Updates, when it is newer than this app. */
+    update?: { latest?: string; mandatory?: boolean } | null;
     playlistVersion?: number;
     pollIntervalS?: number;
     line?: {
@@ -34,11 +38,34 @@ type SessionStore = {
     config: ExtremeOttConfig;
 };
 
-const directory = getElectronConfigDirectory();
-const conf = new Conf<SessionStore>({
-    name: 'extremeott-account',
-    ...(directory ? { dir: directory } : {}),
-});
+let store: Conf<SessionStore> | null = null;
+/** Opened on first use: a module that only imports this file needs no Electron app yet. */
+const conf = {
+    open(): Conf<SessionStore> {
+        if (!store) {
+            const directory = getElectronConfigDirectory();
+            store = new Conf<SessionStore>({
+                name: 'extremeott-account',
+                ...(directory ? { dir: directory } : {}),
+            });
+        }
+        return store;
+    },
+    get<K extends keyof SessionStore>(key: K): SessionStore[K] | undefined {
+        try {
+            return this.open().get(key) as SessionStore[K] | undefined;
+        } catch {
+            // A store that cannot be opened means "not paired".
+            return undefined;
+        }
+    },
+    set<K extends keyof SessionStore>(key: K, value: SessionStore[K]): void {
+        this.open().set(key, value);
+    },
+    delete(key: keyof SessionStore): void {
+        this.open().delete(key);
+    },
+};
 
 function seal(value: string): string {
     try {
@@ -93,6 +120,7 @@ export function saveConfig(config: ExtremeOttConfig): void {
         devicePass: config.devicePass,
         devicePassParam: config.devicePassParam,
         serverHost: config.serverHost,
+        appServerHost: config.appServerHost,
         streamHosts: config.streamHosts,
         playlistVersion: config.playlistVersion,
         pollIntervalS: config.pollIntervalS,

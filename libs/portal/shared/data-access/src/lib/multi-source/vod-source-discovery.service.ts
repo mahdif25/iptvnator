@@ -30,6 +30,12 @@ export interface VodSourceDiscoveryRequest {
      * would silently ignore an explicit preference.
      */
     keepContentId?: number | null;
+    /**
+     * ExtremeOTT Simple: the film being viewed. One provider often carries
+     * the same film several times (languages, qualities), so the other copies
+     * in the current playlist are offered too — only this one is left out.
+     */
+    currentContentId?: number | null;
 }
 
 export interface VodSourceDiscoveryResult {
@@ -72,16 +78,24 @@ export class VodSourceDiscoveryService {
             return empty;
         }
 
+        const sameList = typeof request.currentContentId === 'number';
         try {
             const rows = await window.electron.dbFindTitleSources({
                 title: request.title,
                 year: request.year ?? null,
-                excludePlaylistId: request.currentPlaylistId,
+                excludePlaylistId: sameList ? null : request.currentPlaylistId,
                 keepContentId: request.keepContentId ?? null,
             });
 
             return {
-                sources: (rows ?? []).map(toCandidate),
+                sources: (rows ?? [])
+                    .filter(
+                        (row) =>
+                            !sameList ||
+                            row.playlistId !== request.currentPlaylistId ||
+                            row.xtreamId !== request.currentContentId
+                    )
+                    .map(toCandidate),
                 matchKind: 'title-year',
             };
         } catch (error) {

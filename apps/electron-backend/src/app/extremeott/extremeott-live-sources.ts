@@ -1,9 +1,13 @@
 /**
- * "Other sources" of a merged live channel. The list shows one channel (its
- * first source); the source actually opened is chosen here, in the address,
- * so every player follows it and the app's own playback code is untouched.
+ * "Other sources" of a live channel. Two kinds of group:
+ *  - channels the owner merged in the panel: the list shows one channel
+ *    (its first source) and the others are hidden;
+ *  - channels the app matched by name: every copy stays in the list and
+ *    each one offers the others.
+ * The source actually opened is chosen here, in the address, so every
+ * player follows it and the app's own playback code is untouched.
  */
-import { SourceRef } from './extremeott-catalogue';
+import { SourceRef } from './extremeott-match';
 import { isOwnLineUrl } from './extremeott-pass';
 import { savedConfig } from './extremeott-session';
 
@@ -12,25 +16,58 @@ const LIVE_ID = /^(https?:\/\/[^/?#]+\/(?:live\/)?[^/?#]+\/[^/?#]+\/)(\d+)(\.[A-
 const MOVE_ON = (status: number) => status === 404 || status >= 500;
 const RETRY_WINDOW_MS = 60_000;
 
+let merged: SourceRef[][] = [];
+const matched = new Map<string, SourceRef[][]>();
 let groups = new Map<number, SourceRef[]>();
 let headOf = new Map<number, number>();
 const chosen = new Map<number, number>();
+/** The channel a source is being played for, so a failure moves the right one. */
+const servedFor = new Map<number, number>();
 const tried = new Map<number, { at: number; ids: Set<number> }>();
 
-/** Called whenever the live list is loaded: group[0] is the channel shown in the list. */
-export function setLiveSourceGroups(list: SourceRef[][]): void {
+function rebuild(): void {
     groups = new Map();
     headOf = new Map();
-    for (const group of list) {
+    for (const group of merged) {
         if (group.length < 2) continue;
         groups.set(group[0].id, group);
         for (const source of group) headOf.set(source.id, group[0].id);
+    }
+    for (const list of matched.values()) {
+        for (const group of list) {
+            if (group.length < 2) continue;
+            if (group.some((source) => headOf.has(source.id))) continue;
+            for (const source of group) {
+                groups.set(source.id, [
+                    source,
+                    ...group.filter((other) => other.id !== source.id),
+                ]);
+            }
+            for (const source of group) headOf.set(source.id, source.id);
+        }
     }
     for (const [head, id] of chosen) {
         if (!groups.get(head)?.some((source) => source.id === id)) {
             chosen.delete(head);
         }
     }
+}
+
+/** Channels merged in the panel: group[0] is the channel shown in the list. */
+export function setMergedLiveGroups(list: SourceRef[][]): void {
+    merged = list;
+    rebuild();
+}
+
+/** Channels matched by name in one loaded list ("all" replaces every part). */
+export function setMatchedLiveGroups(part: string, list: SourceRef[][]): void {
+    if (part === 'all') matched.clear();
+    matched.set(part, list);
+    rebuild();
+}
+
+export function hasLiveGroups(): boolean {
+    return matched.size > 0 || merged.length > 0;
 }
 
 export function liveSources(id: number): {
@@ -62,12 +99,14 @@ function ownLiveId(url: string): RegExpExecArray | null {
         : null;
 }
 
-/** The address of the chosen source for a merged channel; other addresses are returned unchanged. */
+/** The address of the chosen source for a channel; other addresses are returned unchanged. */
 export function liveSourceUrl(url: string): string {
     const match = ownLiveId(url);
     if (!match) return url;
-    const target = chosen.get(Number(match[2]));
+    const head = Number(match[2]);
+    const target = chosen.get(head);
     if (!target) return url;
+    servedFor.set(target, head);
     return `${match[1]}${target}${match[3] ?? ''}${match[4] ?? ''}${match[5] ?? ''}`;
 }
 
@@ -80,7 +119,11 @@ export function liveSourceFailed(url: string, status: number): number | null {
     const match = ownLiveId(url);
     if (!match) return null;
     const failed = Number(match[2]);
-    const head = headOf.get(failed);
+    const playingFor = servedFor.get(failed);
+    const head =
+        playingFor != null && chosen.get(playingFor) === failed
+            ? playingFor
+            : headOf.get(failed);
     const sources = head == null ? undefined : groups.get(head);
     if (head == null || !sources) return null;
     let state = tried.get(head);

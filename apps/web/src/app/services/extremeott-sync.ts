@@ -18,7 +18,11 @@ export async function startExtremeOttSync(injector: Injector): Promise<void> {
     const sources = store.selectSignal(selectAllPlaylistsMeta);
 
     const { account } = await bridge.status();
-    if (!account && sources().length === 0) {
+    const listed = sources().some((source) =>
+        isExtremeOttSource(source, account)
+    );
+    // First start, or a paired PC whose saved sources do not list the line.
+    if ((!account && sources().length === 0) || (account && !listed)) {
         injector.get(WORKSPACE_SHELL_ACTIONS).openAddPlaylistDialog('extremeott');
     }
 

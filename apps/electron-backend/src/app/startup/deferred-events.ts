@@ -41,6 +41,7 @@ import { bootstrapExtremeOttEvents } from '../extremeott/extremeott.events';
 import { registerStreamProbeHandlers } from '../events/stream-probe';
 import { registerConnectivityGuardHandlers } from '../events/connectivity-guard.events';
 import { AppUpdateService } from '../services/app-update.service';
+import { bindAppUpdates } from '../extremeott/extremeott-updates';
 import {
     onAppUpdateChannelChange,
     readStoredAppUpdateCheckOnStartup,
@@ -86,6 +87,7 @@ export function bootstrapDeferredEvents(
         cancelPreparedQuit: () => windowCloseGuard.revokeAllowedClose(),
     });
     AppUpdateEvents.bootstrapAppUpdateEvents(appUpdateService);
+    bindAppUpdates(appUpdateService);
     onAppUpdateChannelChange((channel) => appUpdateService.setChannel(channel));
 
     ElectronEvents.bootstrapElectronEvents();

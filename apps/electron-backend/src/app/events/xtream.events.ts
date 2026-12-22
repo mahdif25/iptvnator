@@ -44,9 +44,11 @@ import {
 import { cancelXtreamSessionRequests } from './xtream-session-cancellation';
 import { handleBridgeInvoke } from './bridge-invoke-handler';
 import {
-    answerListRequest,
     isPairedLineRequest,
+    listParams,
+    pairedHostFailed,
     pairedServerUrl,
+    shapeList,
 } from '../extremeott/extremeott-xtream';
 
 export default class XtreamEvents {
@@ -101,17 +103,20 @@ ipcMain.handle(
         let activeRequestKey: string | null = null;
         let requestUrlForLog = payload.url;
         let guardToken: HostRequestToken | null = null;
+        let paired = false;
+        let askedParams: Record<string, string> = payload.params;
         const userAgent = payload.userAgent?.trim() || XTREAM_CLIENT_USER_AGENT;
         try {
-            // ExtremeOTT account: lists come from the panel (the line's own
-            // selection, merged channels); everything else goes to the
-            // Server at the address the panel names right now.
-            if (isPairedLineRequest(payload.params)) {
-                const list = await answerListRequest(payload.params);
-                if (list) {
-                    return { payload: list, action: payload.params.action };
-                }
-                payload = { ...payload, url: pairedServerUrl(payload.url) };
+            // ExtremeOTT account: the Server answers, like any Xtream
+            // source, at the fast address the panel names for our apps.
+            paired = isPairedLineRequest(payload.params);
+            if (paired) {
+                askedParams = payload.params;
+                payload = {
+                    ...payload,
+                    url: pairedServerUrl(payload.url),
+                    params: await listParams(payload.params),
+                };
             }
             const { url, params, requestId, sessionId } = payload;
 
@@ -215,7 +220,9 @@ ipcMain.handle(
 
             // Xtream API returns JSON data
             const result = {
-                payload: response.data,
+                payload: paired
+                    ? await shapeList(askedParams, response.data)
+                    : response.data,
                 action: params.action,
             };
             return performanceCapture
@@ -225,6 +232,11 @@ ipcMain.handle(
                   )
                 : result;
         } catch (error) {
+            // The paired line's address could not be reached at all: the
+            // next request uses its next address.
+            if (paired && !initialResponded && !readHttpStatus(error)) {
+                pairedHostFailed(requestUrlForLog);
+            }
             const requestId = payload.requestId;
             if (requestId) {
                 const apiUrl = (() => {

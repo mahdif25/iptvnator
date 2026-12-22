@@ -31,7 +31,9 @@ export function getIptvnatorDataRoot(): string {
         return ensureDirectory(dataDir);
     }
 
-    return ensureDirectory(join(homedir(), '.iptvnator'));
+    // ExtremeOTT Simple keeps its own data: an IPTVnator install on the
+    // same PC never shares its sources, guide or history with it.
+    return ensureDirectory(join(homedir(), '.extremeott-simple'));
 }
 
 export function getIptvnatorDatabaseDirectory(): string {

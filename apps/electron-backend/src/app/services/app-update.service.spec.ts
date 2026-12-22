@@ -287,7 +287,7 @@ describe('AppUpdateService', () => {
 
         await service.checkForUpdates();
 
-        expect(updater.autoDownload).toBe(false);
+        expect(updater.autoDownload).toBe(true);
         expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
         expect(service.getStatus().status).toBe(
             ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Checking
@@ -459,7 +459,7 @@ describe('AppUpdateService', () => {
 
         await service.checkForUpdatesOnStartup();
 
-        expect(updater.autoDownload).toBe(false);
+        expect(updater.autoDownload).toBe(true);
         expect(updater.downloadUpdate).not.toHaveBeenCalled();
         expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
     });

@@ -341,6 +341,7 @@ export class VodMultiSourceHostService {
                     title: movie.title,
                     year: movie.year,
                     currentPlaylistId: movie.playlistId,
+                    currentContentId: movie.contentId,
                     keepContentId,
                 }),
             routeSource,

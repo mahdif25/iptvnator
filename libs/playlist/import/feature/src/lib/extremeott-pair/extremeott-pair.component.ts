@@ -22,7 +22,7 @@ import {
     XTREAM_CONTENT_TYPES,
 } from '@iptvnator/shared/interfaces';
 
-const POLL_MS = 3000;
+const POLL_MS = 1000;
 
 /**
  * Pairs this PC with an ExtremeOTT line: a code to enter on the activation
@@ -63,7 +63,8 @@ export class ExtremeOttPairComponent {
         if (!this.bridge) return;
         const { account } = await this.bridge.status();
         if (account) {
-            this.account.set(account);
+            // Already paired: make sure the line is listed as a source.
+            this.finish(account);
             return;
         }
         await this.newCode();
