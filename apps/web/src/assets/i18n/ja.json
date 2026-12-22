@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "自動更新が有効です"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "プレイリストに指定された番組表をインポート",
             "IMPORT_EPG_HINT": "M3UにEPGリンクがあれば使用します。検出したソースは後からプレイリストの詳細で有効にできます。",
             "ADDITIONAL_SETTINGS": "追加設定",

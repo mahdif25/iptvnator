@@ -1,0 +1,68 @@
+<div class="eop">
+    @if (!available) {
+        <p class="eop__hint">
+            Pairing with an ExtremeOTT account works in the desktop app.
+        </p>
+    } @else if (account(); as paired) {
+        <p class="eop__title">This PC is paired</p>
+        <p class="eop__hint">
+            Line <strong>{{ paired.username }}</strong> is in your sources as
+            “ExtremeOTT”.
+        </p>
+        <button mat-button type="button" (click)="unpair()">Unpair</button>
+    } @else if (useLogin()) {
+        <p class="eop__title">Sign in with your line</p>
+        <form class="eop__form" (ngSubmit)="login()">
+            <label>
+                <span>User name</span>
+                <input
+                    name="username"
+                    autocomplete="off"
+                    [(ngModel)]="username"
+                    required
+                />
+            </label>
+            <label>
+                <span>Password</span>
+                <input
+                    name="password"
+                    type="password"
+                    autocomplete="off"
+                    [(ngModel)]="password"
+                    required
+                />
+            </label>
+            <div class="eop__actions">
+                <button
+                    mat-flat-button
+                    type="submit"
+                    [disabled]="busy() || !username || !password"
+                >
+                    {{ busy() ? 'Checking…' : 'Pair this PC' }}
+                </button>
+                <button mat-button type="button" (click)="useLogin.set(false)">
+                    Use a code instead
+                </button>
+            </div>
+        </form>
+    } @else {
+        <p class="eop__title">Enter this code to pair</p>
+        <p class="eop__code" aria-live="polite">{{ code() || '······' }}</p>
+        <p class="eop__hint">
+            Open <strong>{{ verifyUrl() || 'activate.extremeott.com/tv' }}</strong>
+            on your phone or computer and type the code. This window continues
+            by itself.
+        </p>
+        <div class="eop__actions">
+            <button mat-button type="button" (click)="newCode()">
+                New code
+            </button>
+            <button mat-button type="button" (click)="useLogin.set(true)">
+                Use user name and password
+            </button>
+        </div>
+    }
+    @if (error()) {
+        <p class="eop__error" role="alert">{{ error() }}</p>
+    }
+</div>

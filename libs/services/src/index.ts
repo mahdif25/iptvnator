@@ -44,3 +44,4 @@ export * from './lib/server-access-token';
 export * from './lib/server-slow-start';
 export * from './lib/settings-profiles-state.token';
 export * from './lib/profile-switcher.token';
+export * from './lib/extremeott-bridge';

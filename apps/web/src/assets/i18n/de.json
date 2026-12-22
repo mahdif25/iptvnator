@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "Auto-Refresh aktiviert"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "Den in der Wiedergabeliste angegebenen Programmführer importieren",
             "IMPORT_EPG_HINT": "Verwendet EPG-Links aus der M3U, falls vorhanden. Gefundene Quellen lassen sich später in den Wiedergabelistendetails aktivieren.",
             "ADDITIONAL_SETTINGS": "Weitere Einstellungen",

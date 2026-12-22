@@ -81,6 +81,9 @@ const METHOD_BY_CANDIDATE_KIND: Record<
     'm3u-text': 'text',
 };
 
+import { extremeOttBridge } from '@iptvnator/services';
+import { ExtremeOttPairComponent } from '../extremeott-pair/extremeott-pair.component';
+
 @Component({
     imports: [
         RadioGroupDirective,
@@ -94,6 +97,7 @@ const METHOD_BY_CANDIDATE_KIND: Record<
         MatCheckboxModule,
         MatDialogModule,
         MatIcon,
+        ExtremeOttPairComponent,
         StalkerPortalImportComponent,
         TextImportComponent,
         TranslateModule,
@@ -164,6 +168,12 @@ export class AddPlaylistDialogComponent {
     // playlist".
     readonly methodOptions: PlaylistMethodOption[] = [
         {
+            value: 'extremeott',
+            icon: 'verified_user',
+            labelKey: 'HOME.ADD_PLAYLIST.METHOD_EXTREMEOTT_LABEL',
+            subKey: 'HOME.ADD_PLAYLIST.METHOD_EXTREMEOTT_SUB',
+        },
+        {
             value: 'url',
             icon: SOURCE_TYPE_ICONS['m3u-url'],
             labelKey: 'HOME.ADD_PLAYLIST.METHOD_URL_LABEL',
@@ -213,6 +223,9 @@ export class AddPlaylistDialogComponent {
     constructor() {
         if (this.data?.type) {
             this.method.set(this.data.type);
+        } else if (extremeOttBridge() && !this.data?.paste) {
+            // Desktop: pairing an ExtremeOTT line is the usual way in.
+            this.method.set('extremeott');
         }
         if (this.data?.paste) {
             this.openWithPaste(this.data.paste);

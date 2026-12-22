@@ -5,7 +5,7 @@ import type {
 } from '@iptvnator/shared/interfaces';
 
 export type WorkspacePlaylistType =
-    'xtream' | 'url' | 'text' | 'file' | 'stalker' | 'auto';
+    'xtream' | 'url' | 'text' | 'file' | 'stalker' | 'auto' | 'extremeott';
 export type WorkspaceAccountInfoData = XtreamAccountInfoDialogData;
 export type WorkspaceStalkerAccountInfoData = StalkerAccountInfoDialogData;
 

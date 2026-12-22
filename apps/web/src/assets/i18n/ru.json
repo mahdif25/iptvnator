@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "Автообновление включено"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "Загружать программу передач, указанную в плейлисте",
             "IMPORT_EPG_HINT": "Используются ссылки на EPG из M3U, если они есть. Найденные источники можно включить позже в настройках плейлиста.",
             "ADDITIONAL_SETTINGS": "Дополнительные настройки",

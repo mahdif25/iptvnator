@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "تم تفعيل التحديث التلقائي"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "استيراد دليل البرامج المحدد في قائمة التشغيل",
             "IMPORT_EPG_HINT": "يستخدم روابط EPG الموجودة في M3U إن توفرت. يمكنك تفعيل المصادر المكتشفة لاحقاً في تفاصيل قائمة التشغيل.",
             "ADDITIONAL_SETTINGS": "إعدادات إضافية",

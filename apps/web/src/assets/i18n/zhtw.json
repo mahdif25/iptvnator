@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "已啟用自動重新整理"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "匯入播放清單中指定的節目指南",
             "IMPORT_EPG_HINT": "使用 M3U 中的 EPG 連結（如果有）。稍後可在播放清單詳細資訊中啟用找到的來源。",
             "ADDITIONAL_SETTINGS": "其他設定",

@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "자동 새로 고침 활성화됨"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "재생목록에 지정된 프로그램 가이드 가져오기",
             "IMPORT_EPG_HINT": "M3U에 EPG 링크가 있으면 사용합니다. 발견한 소스는 나중에 재생목록 세부 정보에서 활성화할 수 있습니다.",
             "ADDITIONAL_SETTINGS": "추가 설정",

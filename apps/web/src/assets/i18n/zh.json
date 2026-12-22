@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "已启用自动刷新"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "导入播放列表中指定的节目指南",
             "IMPORT_EPG_HINT": "使用 M3U 中的 EPG 链接（如果有）。稍后可在播放列表详情中启用发现的来源。",
             "ADDITIONAL_SETTINGS": "其他设置",

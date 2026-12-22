@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "Automatisch vernieuwen ingeschakeld"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "De programmagids uit de afspeellijst importeren",
             "IMPORT_EPG_HINT": "Gebruikt EPG-links uit de M3U, indien aanwezig. Gevonden bronnen kunnen later in de afspeellijstdetails worden ingeschakeld.",
             "ADDITIONAL_SETTINGS": "Aanvullende instellingen",

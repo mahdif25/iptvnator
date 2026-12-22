@@ -255,6 +255,8 @@
             "AUTO_REFRESH_ENABLED": "Otomatik yenileme etkin"
         },
         "ADD_PLAYLIST": {
+            "METHOD_EXTREMEOTT_LABEL": "ExtremeOTT account",
+            "METHOD_EXTREMEOTT_SUB": "Pair this PC with your ExtremeOTT line: no address or playlist link to type",
             "IMPORT_EPG": "Oynatma listesinde belirtilen program rehberini içe aktar",
             "IMPORT_EPG_HINT": "Varsa M3U içindeki EPG bağlantılarını kullanır. Bulunan kaynaklar daha sonra oynatma listesi ayrıntılarından etkinleştirilebilir.",
             "ADDITIONAL_SETTINGS": "Ek ayarlar",

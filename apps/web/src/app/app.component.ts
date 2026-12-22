@@ -254,6 +254,10 @@ export class AppComponent implements OnInit {
                 const playlists = this.store.selectSignal(
                     selectAllPlaylistsMeta
                 )();
+                void import('./services/extremeott-sync').then(
+                    ({ startExtremeOttSync }) =>
+                        startExtremeOttSync(this.injector)
+                );
                 if (
                     !playlists.some((playlist) => playlist.autoRefresh === true)
                 )

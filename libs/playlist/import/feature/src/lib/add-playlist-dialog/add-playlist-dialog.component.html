@@ -87,6 +87,9 @@
                     }
                     <app-xtream-code-import (addClicked)="closeDialog()" />
                 }
+                @case ('extremeott') {
+                    <app-extremeott-pair (paired)="closeDialog()" />
+                }
                 @case ('auto') {
                     <app-auto-import
                         [initialText]="autoDetectText()"
