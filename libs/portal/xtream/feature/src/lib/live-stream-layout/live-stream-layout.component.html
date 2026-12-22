@@ -212,6 +212,12 @@
                     "
                     (recordingStopped)="onRecordingStopped($event)"
                 />
+                @if (!guide.isOpen()) {
+                    <app-extremeott-live-sources
+                        [streamId]="extremeOttStreamId()"
+                        (reopen)="reopenForExtremeOttSource()"
+                    />
+                }
                 @if (guide.isOpen()) {
                     <ng-container *ngTemplateOutlet="guideNowPlaying" />
                 }

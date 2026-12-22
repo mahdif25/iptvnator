@@ -1,4 +1,4 @@
-import { passUrl } from '../extremeott/extremeott-pass';
+import { routeUrl } from '../extremeott/extremeott.events';
 import { ipcMain } from 'electron';
 import {
     EMBEDDED_MPV_ADD_SUBTITLE,
@@ -73,7 +73,7 @@ function withDevicePass(arg: unknown): unknown {
     return playback &&
         typeof playback === 'object' &&
         typeof playback.streamUrl === 'string'
-        ? { ...playback, streamUrl: passUrl(playback.streamUrl) }
+        ? { ...playback, streamUrl: routeUrl(playback.streamUrl) }
         : arg;
 }
 

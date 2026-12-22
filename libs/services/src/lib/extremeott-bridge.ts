@@ -38,8 +38,17 @@ export interface ExtremeOttBridge {
     login(username: string, password: string): Promise<Paired | Failure>;
     unpair(): Promise<{ ok: true }>;
     sources(kind: ExtremeOttKind, id: number): Promise<ExtremeOttSource[]>;
+    /** A merged channel's sources (the shown one first) and the one in use; null when it has none. */
+    liveSources(id: number): Promise<{
+        head: number;
+        sources: ExtremeOttSource[];
+        current: number;
+    } | null>;
+    pickLiveSource(head: number, id: number): Promise<boolean>;
     check(): Promise<void>;
-    onChanged(listener: (change: { reason: string }) => void): () => void;
+    onChanged(
+        listener: (change: { reason: string; id?: number }) => void
+    ): () => void;
 }
 
 export const EXTREMEOTT_SOURCE_TITLE = 'ExtremeOTT';

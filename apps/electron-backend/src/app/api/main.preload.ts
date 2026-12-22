@@ -1007,9 +1007,18 @@ contextBridge.exposeInMainWorld('extremeott', {
     unpair: () => ipcRenderer.invoke('EXTREMEOTT_UNPAIR'),
     sources: (kind: 'live' | 'movie' | 'series', id: number) =>
         ipcRenderer.invoke('EXTREMEOTT_SOURCES', kind, id),
+    liveSources: (id: number) =>
+        ipcRenderer.invoke('EXTREMEOTT_LIVE_SOURCES', id),
+    pickLiveSource: (head: number, id: number) =>
+        ipcRenderer.invoke('EXTREMEOTT_LIVE_PICK', head, id),
     check: () => ipcRenderer.invoke('EXTREMEOTT_CHECK'),
-    onChanged: (listener: (change: { reason: string }) => void) => {
-        const handler = (_event: unknown, change: { reason: string }) =>
+    onChanged: (
+        listener: (change: { reason: string; id?: number }) => void
+    ) => {
+        const handler = (
+            _event: unknown,
+            change: { reason: string; id?: number }
+        ) =>
             listener(change);
         ipcRenderer.on('EXTREMEOTT_CHANGED', handler);
         return () => ipcRenderer.removeListener('EXTREMEOTT_CHANGED', handler);

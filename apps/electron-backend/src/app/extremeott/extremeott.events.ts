@@ -12,10 +12,17 @@ import {
 } from './extremeott-api';
 import {
     Kind,
+    catalogue,
     forgetCatalogues,
     otherSources,
 } from './extremeott-catalogue';
-import { hasCurrentPass, isOwnLineUrl, passUrl } from './extremeott-pass';
+import {
+    liveSourceFailed,
+    liveSourceUrl,
+    liveSources,
+    pickLiveSource,
+} from './extremeott-live-sources';
+import { isOwnLineUrl, passUrl } from './extremeott-pass';
 import {
     ExtremeOttConfig,
     clearSession,
@@ -48,9 +55,12 @@ function account() {
     };
 }
 
-function notify(reason: 'playlist' | 'unpaired' | 'paired'): void {
+function notify(
+    reason: 'playlist' | 'unpaired' | 'paired' | 'source',
+    id?: number
+): void {
     for (const window of BrowserWindow.getAllWindows()) {
-        window.webContents.send(CHANGED, { reason });
+        window.webContents.send(CHANGED, { reason, id });
     }
 }
 
@@ -100,23 +110,39 @@ function schedule(): void {
     timer = setInterval(() => void check(), seconds * 1000);
 }
 
-/** Adds the device pass to every video request of the paired line made by the built-in players. */
-function installPassRedirect(): void {
+/** The address a player should really open: the chosen source of a merged channel, with the device pass. */
+export function routeUrl(url: string): string {
+    return passUrl(liveSourceUrl(url));
+}
+
+/**
+ * Built-in players: every video request of the paired line is sent to the
+ * chosen source with the device pass, and a source that answers "not here"
+ * moves the channel to its next source.
+ */
+function installPlaybackRouting(): void {
+    const filter = { urls: ['http://*/*', 'https://*/*'] };
     session.defaultSession.webRequest.onBeforeRequest(
-        { urls: ['http://*/*', 'https://*/*'] },
+        filter,
         (details, callback) => {
             const line = savedConfig()?.line;
             if (
                 line &&
-                isOwnLineUrl(details.url, line.username, line.password) &&
-                !hasCurrentPass(details.url)
+                isOwnLineUrl(details.url, line.username, line.password)
             ) {
-                callback({ redirectURL: passUrl(details.url) });
-                return;
+                const target = routeUrl(details.url);
+                if (target !== details.url) {
+                    callback({ redirectURL: target });
+                    return;
+                }
             }
             callback({});
         }
     );
+    session.defaultSession.webRequest.onCompleted(filter, (details) => {
+        const moved = liveSourceFailed(details.url, details.statusCode);
+        if (moved != null) notify('source', moved);
+    });
 }
 
 export function bootstrapExtremeOttEvents(): void {
@@ -192,9 +218,22 @@ export function bootstrapExtremeOttEvents(): void {
 
     ipcMain.handle('EXTREMEOTT_CHECK', () => check());
 
-    installPassRedirect();
+    ipcMain.handle('EXTREMEOTT_LIVE_SOURCES', async (_event, id: number) => {
+        if (!deviceToken()) return null;
+        // After a restart the app shows its saved list: load ours once.
+        if (!liveSources(id)) await catalogue('live').catch(() => null);
+        return liveSources(id);
+    });
+
+    ipcMain.handle(
+        'EXTREMEOTT_LIVE_PICK',
+        (_event, head: number, id: number) => pickLiveSource(head, id)
+    );
+
+    installPlaybackRouting();
     if (deviceToken()) {
         schedule();
         void check();
+        void catalogue('live').catch(() => null);
     }
 }

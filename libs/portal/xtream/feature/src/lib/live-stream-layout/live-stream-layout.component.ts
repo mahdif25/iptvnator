@@ -147,6 +147,8 @@ interface LiveTune {
     revision: number;
 }
 
+import { ExtremeOttLiveSourcesComponent } from './extremeott-live-sources.component';
+
 @Component({
     selector: 'app-live-stream-layout',
     templateUrl: './live-stream-layout.component.html',
@@ -168,6 +170,7 @@ interface LiveTune {
         },
     ],
     imports: [
+        ExtremeOttLiveSourcesComponent,
         EpgGuideComponent,
         EpgGuideNowPlayingComponent,
         EpgPanelTimelineComponent,
@@ -555,6 +558,14 @@ export class LiveStreamLayoutComponent
             : null;
     });
     private readonly activeLiveItemId = signal<number | null>(null);
+    /** ExtremeOTT: the playing channel, for its "Other sources" row. */
+    readonly extremeOttStreamId = computed(() =>
+        this.activePlayback() ? this.activeLiveItemId() : null
+    );
+    /** ExtremeOTT: reopen the same channel; the main process sends it to the chosen source. */
+    reopenForExtremeOttSource(): void {
+        this.inlinePlayer()?.reloadToken.update((value) => value + 1);
+    }
     private readonly activeGuideItem = signal<XtreamLiveChannelItem | null>(
         null
     );

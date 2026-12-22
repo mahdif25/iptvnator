@@ -4,6 +4,7 @@
  * merged channels and the other copies of each film and series.
  */
 import { getPaired } from './extremeott-api';
+import { setLiveSourceGroups } from './extremeott-live-sources';
 
 export type Kind = 'live' | 'movie' | 'series';
 /** [id, name, categoryId, num, icon, extra, added?, genre?] */
@@ -81,7 +82,9 @@ async function load(kind: Kind): Promise<Catalogue> {
     const items = (data?.items ?? []) as Item[];
     const version = Number(data?.version ?? 0);
     if (kind === 'live') {
-        return { version, ...applyLayout(categories, items, data?.layout) };
+        const live = applyLayout(categories, items, data?.layout);
+        setLiveSourceGroups(live.groups);
+        return { version, ...live };
     }
     const groups = ((data?.sources ?? []) as [number, string][][]).map(
         (group) => group.map(([id, label]) => ({ id, label }))

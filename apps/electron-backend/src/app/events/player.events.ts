@@ -1,4 +1,4 @@
-import { passUrl } from '../extremeott/extremeott-pass';
+import { routeUrl } from '../extremeott/extremeott.events';
 import { ipcMain } from 'electron';
 import {
     CLOSE_EXTERNAL_PLAYER_SESSION,
@@ -114,7 +114,7 @@ ipcMain.handle(
             'mpv',
             waitForPathIfBareName('mpv', store.get(MPV_PLAYER_PATH)),
             {
-                url: passUrl(url),
+                url: routeUrl(url),
                 title,
                 thumbnail,
                 userAgent,
@@ -167,7 +167,7 @@ ipcMain.handle(
             'vlc',
             waitForPathIfBareName('vlc', store.get(VLC_PLAYER_PATH)),
             {
-                url: passUrl(url),
+                url: routeUrl(url),
                 title,
                 thumbnail,
                 userAgent,
