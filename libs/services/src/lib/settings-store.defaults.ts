@@ -33,7 +33,8 @@ export const DEFAULT_SETTINGS = {
     playerUpNextRail: true,
     playerUpNextCard: true,
     fullscreenChannelPanel: true,
-    vodAutoFailover: false,
+    // ExtremeOTT: a film whose copy fails moves to its next copy by itself.
+    vodAutoFailover: true,
     m3uVodDetails: true,
     streamFormat: StreamFormat.AutoStreamFormat,
     openStreamOnDoubleClick: false,

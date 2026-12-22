@@ -1,0 +1,112 @@
+name: ExtremeOTT Simple (Windows)
+
+# Builds the Windows installer of ExtremeOTT Simple from the `extremeott`
+# branch and publishes it as a release of this repository. The ExtremeOTT
+# panel decides which release is Live.
+on:
+    push:
+        branches:
+            - extremeott
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: extremeott-windows
+    cancel-in-progress: true
+
+jobs:
+    windows:
+        name: Windows x64 installer
+        runs-on: windows-2022
+        timeout-minutes: 90
+        env:
+            IPTVNATOR_EMBEDDED_MPV_PLATFORM: win32
+            IPTVNATOR_EMBEDDED_MPV_ARCH: x64
+            IPTVNATOR_REQUIRE_EMBEDDED_MPV: '1'
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6.1.1
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7.2.0
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'pnpm'
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Inject build commit
+              env:
+                  BUILD_COMMIT: ${{ github.sha }}
+              run: node tools/build/inject-build-commit.mjs
+
+            - name: Build frontend
+              run: pnpm nx build web --skip-nx-cache
+
+            - name: Resolve pinned Windows Embedded MPV runtime
+              id: mpv-pin
+              shell: bash
+              run: node tools/embedded-mpv/windows-runtime-pin.mjs --github-output
+
+            - name: Stage Windows embedded MPV runtime archive
+              shell: bash
+              env:
+                  WINDOWS_RUNTIME_URL: ${{ steps.mpv-pin.outputs.url }}
+                  WINDOWS_RUNTIME_SHA256: ${{ steps.mpv-pin.outputs.sha256 }}
+              run: |
+                  set -euo pipefail
+                  pnpm embedded-mpv:stage-runtime:windows-archive -- "${WINDOWS_RUNTIME_URL}" "${WINDOWS_RUNTIME_SHA256}"
+
+            - name: Build backend
+              run: pnpm run build:backend
+
+            - name: Build only the x64 installer
+              shell: bash
+              run: |
+                  node -e "
+                    const fs = require('fs');
+                    const pkg = JSON.parse(fs.readFileSync('electron-builder.json', 'utf8'));
+                    for (const target of pkg.win.target) target.arch = ['x64'];
+                    fs.writeFileSync('electron-builder.json', JSON.stringify(pkg, null, 4) + '\n');
+                  "
+
+            - name: Make Electron app
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: pnpm run make:app -- --publishPolicy=never
+
+            - name: List installer files
+              shell: bash
+              run: ls -la dist/executables
+
+            - name: Upload installer
+              uses: actions/upload-artifact@v4
+              with:
+                  name: extremeott-simple-windows
+                  path: |
+                      dist/executables/*.exe
+                      dist/executables/*.exe.blockmap
+                      dist/executables/latest.yml
+                  if-no-files-found: error
+
+            - name: Publish release
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  VERSION="$(node -p "require('./package.json').version")"
+                  TAG="simple-v${VERSION}"
+                  gh release delete "${TAG}" --yes --cleanup-tag || true
+                  gh release create "${TAG}" \
+                      --target "${GITHUB_SHA}" \
+                      --title "ExtremeOTT Simple ${VERSION}" \
+                      --notes "Windows installer of ExtremeOTT Simple ${VERSION} (based on IPTVnator)." \
+                      --prerelease \
+                      dist/executables/*.exe dist/executables/*.exe.blockmap dist/executables/latest.yml

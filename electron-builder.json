@@ -20,9 +20,8 @@
     ],
     "publish": [
         {
-            "provider": "github",
-            "owner": "4gray",
-            "repo": "iptvnator"
+            "provider": "generic",
+            "url": "https://extremeott.com/tv/simple-feed"
         }
     ],
     "directories": {
@@ -201,10 +200,10 @@
                 "arch": ["x64", "ia32"]
             }
         ],
-        "artifactName": "${name}-${version}-windows-${arch}-setup.${ext}",
+        "artifactName": "ExtremeOTT-Simple-${version}-windows-${arch}-setup.${ext}",
         "icon": "apps/web/src/assets/icons/icon.png"
     },
     "nsis": {
-        "artifactName": "${name}-${version}-windows-${arch}-setup.${ext}"
+        "artifactName": "ExtremeOTT-Simple-${version}-windows-${arch}-setup.${ext}"
     }
 }

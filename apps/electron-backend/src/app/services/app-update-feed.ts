@@ -1,13 +1,11 @@
-import {
-    AppUpdateChannel,
-    appUpdateRepository,
-    NIGHTLY_PRERELEASE_TAG,
-} from '@iptvnator/shared/interfaces';
+import type { AppUpdateChannel } from '@iptvnator/shared/interfaces';
+
+/** ExtremeOTT Simple: updates come only from the ExtremeOTT Updates page. */
+export const EXTREMEOTT_UPDATE_FEED = 'https://extremeott.com/tv/simple-feed';
 
 interface AppUpdateGitHubFeedOptions {
-    provider: 'github';
-    owner: string;
-    repo: string;
+    provider: 'generic';
+    url: string;
 }
 
 /**
@@ -41,8 +39,11 @@ export function applyAppUpdateChannel(
     updater: AppUpdateFeedTarget,
     channel: AppUpdateChannel
 ): void {
-    updater.setFeedURL({ provider: 'github', ...appUpdateRepository(channel) });
-    updater.allowPrerelease = channel === 'nightly';
-    updater.channel = channel === 'nightly' ? NIGHTLY_PRERELEASE_TAG : 'latest';
+    // One feed whatever the saved channel says: the version set Live in the
+    // panel. Never the IPTVnator releases this app is based on.
+    void channel;
+    updater.setFeedURL({ provider: 'generic', url: EXTREMEOTT_UPDATE_FEED });
+    updater.allowPrerelease = false;
+    updater.channel = 'latest';
     updater.allowDowngrade = false;
 }
