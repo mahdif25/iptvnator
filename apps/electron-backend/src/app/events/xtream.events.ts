@@ -43,6 +43,11 @@ import {
 } from './xtream-performance';
 import { cancelXtreamSessionRequests } from './xtream-session-cancellation';
 import { handleBridgeInvoke } from './bridge-invoke-handler';
+import {
+    answerListRequest,
+    isPairedLineRequest,
+    pairedServerUrl,
+} from '../extremeott/extremeott-xtream';
 
 export default class XtreamEvents {
     static bootstrapXtreamEvents(): Electron.IpcMain {
@@ -98,6 +103,16 @@ ipcMain.handle(
         let guardToken: HostRequestToken | null = null;
         const userAgent = payload.userAgent?.trim() || XTREAM_CLIENT_USER_AGENT;
         try {
+            // ExtremeOTT account: lists come from the panel (the line's own
+            // selection, merged channels); everything else goes to the
+            // Server at the address the panel names right now.
+            if (isPairedLineRequest(payload.params)) {
+                const list = await answerListRequest(payload.params);
+                if (list) {
+                    return { payload: list, action: payload.params.action };
+                }
+                payload = { ...payload, url: pairedServerUrl(payload.url) };
+            }
             const { url, params, requestId, sessionId } = payload;
 
             // Build URL with query parameters

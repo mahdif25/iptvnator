@@ -995,3 +995,23 @@ applyPersistedZoomLevel({
 });
 
 contextBridge.exposeInMainWorld('electron', wrapElectronApi(electronApi));
+
+// ExtremeOTT account: pairing and the paired line's extras. The device token
+// stays in the main process.
+contextBridge.exposeInMainWorld('extremeott', {
+    status: () => ipcRenderer.invoke('EXTREMEOTT_STATUS'),
+    pairStart: () => ipcRenderer.invoke('EXTREMEOTT_PAIR_START'),
+    pairPoll: () => ipcRenderer.invoke('EXTREMEOTT_PAIR_POLL'),
+    login: (username: string, password: string) =>
+        ipcRenderer.invoke('EXTREMEOTT_LOGIN', username, password),
+    unpair: () => ipcRenderer.invoke('EXTREMEOTT_UNPAIR'),
+    sources: (kind: 'live' | 'movie' | 'series', id: number) =>
+        ipcRenderer.invoke('EXTREMEOTT_SOURCES', kind, id),
+    check: () => ipcRenderer.invoke('EXTREMEOTT_CHECK'),
+    onChanged: (listener: (change: { reason: string }) => void) => {
+        const handler = (_event: unknown, change: { reason: string }) =>
+            listener(change);
+        ipcRenderer.on('EXTREMEOTT_CHANGED', handler);
+        return () => ipcRenderer.removeListener('EXTREMEOTT_CHANGED', handler);
+    },
+});

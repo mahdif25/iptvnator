@@ -1,3 +1,4 @@
+import { passUrl } from '../extremeott/extremeott-pass';
 import { ipcMain } from 'electron';
 import {
     EMBEDDED_MPV_ADD_SUBTITLE,
@@ -66,13 +67,23 @@ function getService(): EmbeddedMpvNativeService {
  * these rejections (the next session snapshot resyncs its state), so
  * without main-side logging addon errors would be invisible.
  */
+/** ExtremeOTT device lock: a paired line's video address carries the device pass. */
+function withDevicePass(arg: unknown): unknown {
+    const playback = arg as { streamUrl?: unknown } | null;
+    return playback &&
+        typeof playback === 'object' &&
+        typeof playback.streamUrl === 'string'
+        ? { ...playback, streamUrl: passUrl(playback.streamUrl) }
+        : arg;
+}
+
 function handleEmbeddedMpv<Args extends unknown[]>(
     channel: string,
     handler: (...args: Args) => unknown
 ): void {
     ipcMain.handle(channel, async (_event, ...args: unknown[]) => {
         try {
-            return await handler(...(args as Args));
+            return await handler(...(args.map(withDevicePass) as Args));
         } catch (error) {
             logger.error(`${channel} handler failed:`, error);
             throw error;
