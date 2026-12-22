@@ -47,7 +47,7 @@ export const DEFAULT_SETTINGS = {
     checkForUpdatesOnStartup: true,
     showExternalPlaybackBar: true,
     stripCountryPrefix: false,
-    theme: Theme.SystemTheme,
+    theme: Theme.DarkTheme,
     themeAccent: null,
     systemLightTheme: Theme.LightTheme,
     systemDarkTheme: Theme.DarkTheme,

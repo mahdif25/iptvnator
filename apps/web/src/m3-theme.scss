@@ -54,7 +54,10 @@ $dark-theme: mat.define-theme(
         color: (
             theme-type: dark,
             use-system-variables: true,
-            primary: mat.$azure-palette,
+            primary: dark-variants.palette(
+                    dark-variants.$oled-neutral,
+                    mat.$orange-palette
+                ),
             tertiary: mat.$cyan-palette,
         ),
         typography: (
@@ -133,7 +136,17 @@ html {
     .dark-theme {
         // Only the color roles differ per theme: the elevation shadows are
         // the same black in both, so html's declarations already apply here.
-        @include mat.system-level-colors($dark-theme);
+        // ExtremeOTT: graphite surfaces and the brand gold as the one primary.
+        @include mat.system-level-colors(
+            $dark-theme,
+            (
+                primary: #f59e0b,
+                on-primary: #1a1205,
+                background: #121212,
+                surface: #121212,
+                surface-dim: #0e0e0e,
+            )
+        );
 
         @include palettes.dark;
     }

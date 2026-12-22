@@ -61,7 +61,8 @@ import { createLogger } from '@iptvnator/shared/logging';
 
 const logger = createLogger('App');
 
-app.setName('iptvnator');
+// Own data folder: never shares settings or sources with an IPTVnator install.
+app.setName('extremeott-simple');
 // Custom schemes can only be granted privileges before `ready`.
 registerDownloadArtworkScheme();
 

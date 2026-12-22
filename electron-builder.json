@@ -1,7 +1,7 @@
 {
-    "appId": "com.fourgray.iptvnator",
-    "productName": "IPTVnator",
-    "artifactName": "${name}-${version}-${os}-${arch}.${ext}",
+    "appId": "com.extremeott.simple",
+    "productName": "ExtremeOTT Simple",
+    "artifactName": "ExtremeOTT-Simple-${version}-${os}-${arch}.${ext}",
     "fileAssociations": [
         {
             "ext": "m3u",
@@ -63,7 +63,7 @@
     ],
     "extraMetadata": {
         "name": "iptvnator",
-        "productName": "IPTVnator",
+        "productName": "ExtremeOTT Simple",
         "desktopName": "iptvnator",
         "main": "electron-backend/main.js"
     },

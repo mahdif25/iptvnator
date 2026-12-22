@@ -131,29 +131,29 @@
 }
 
 @mixin dark($preview: false) {
-    --app-shell-bg: #0d0f12;
-    --app-rail-bg: #111318;
-    --app-content-bg: #161a22;
-    --app-widget-bg: #1e2330;
-    --app-heading-color: #d8dce8;
-    --app-muted-color: #a1aabd;
-    --app-selection-color: #78adff;
+    --app-shell-bg: #0e0e0e;
+    --app-rail-bg: #121212;
+    --app-content-bg: #161616;
+    --app-widget-bg: #1e1e1e;
+    --app-heading-color: #f5f5f4;
+    --app-muted-color: #a8a29e;
+    --app-selection-color: #f59e0b;
 
     @if not $preview {
         // ── Dark graphite theme ────────────────────────────────────────────
         // Inspired by both Slack (sidebar distinction) and GitButler (data density)
         // Key principle: clearly distinct surface layers using graphite steps
-        // Darkest → lightest: #0d0f12 → #141720 → #1c2030 → #222840
+        // Darkest → lightest: #0e0e0e → #141720 → #1c2030 → #222840
 
         // App shell & navigation
-        --app-header-bg: #111318;
+        --app-header-bg: #121212;
         --app-rail-border: transparent;
         --app-on-surface: #e6e1e5;
         --app-hover-overlay: rgba(255, 255, 255, 0.08);
         --app-search-bg: rgba(255, 255, 255, 0.05);
         --app-search-border: rgba(255, 255, 255, 0.09);
-        --app-selection-text-color: #a9caff;
-        --app-selection-on-color: #071225;
+        --app-selection-text-color: #fbbf24;
+        --app-selection-on-color: #1a1205;
         --app-selection-surface: color-mix(
             in srgb,
             var(--app-selection-color) 18%,
@@ -179,7 +179,7 @@
         --app-progress-color: var(--app-selection-color);
         // Keyboard focus ring: at least 4.1:1 on every dark surface and
         // selection tint.
-        --app-focus-ring: #8cbaff;
+        --app-focus-ring: #fbbf24;
 
         // Status hues (`--app-status-*`, libs/ui/styles/_scales.scss).
         @include scales.status-dark;
@@ -188,19 +188,19 @@
         --app-content-shadow: -4px 8px 20px rgba(0, 0, 0, 0.18);
 
         // Widget surfaces — NO border, surface contrast does the work
-        // Widgets sit on content-bg (#161a22), so widget-bg is notably lighter
-        --app-widget-header-bg: #232840;
+        // Widgets sit on content-bg (#161616), so widget-bg is notably lighter
+        --app-widget-header-bg: #242424;
         --app-widget-border: transparent;
         --app-widget-shadow: none;
         --app-widget-header-border: rgba(255, 255, 255, 0.05);
-        --app-card-hover-bg: #252b3a;
+        --app-card-hover-bg: #2a2a2a;
         --app-separator: rgba(255, 255, 255, 0.14);
 
         // Typography — NOT pure white. Warm graphite-tinted whites
         // soft off-white, not #fff
-        --app-body-color: #8b93a8; // muted blue-grey
+        --app-body-color: #a8a29e; // muted blue-grey
         // readable secondary metadata
-        --app-eyebrow-color: #a1aabd; // eyebrow labels
+        --app-eyebrow-color: #a8a29e; // eyebrow labels
         // Re-declared so it resolves against this context's colours.
         --app-muted-on-tint-color: color-mix(
             in srgb,
@@ -209,7 +209,7 @@
         );
 
         // Provider accents (slightly brighter for dark bg)
-        --app-provider-xtream: #78adff;
+        --app-provider-xtream: #f59e0b;
         --app-provider-stalker: #34d399;
         --app-provider-m3u: #fbbf24;
 
@@ -226,16 +226,16 @@
         // Hero section
         --app-accent-gradient: linear-gradient(
             135deg,
-            rgba(120, 173, 255, 0.12) 0%,
-            rgba(92, 214, 255, 0.07) 100%
+            rgba(245, 158, 11, 0.12) 0%,
+            rgba(251, 191, 36, 0.06) 100%
         );
-        --app-hero-surface: rgba(30, 35, 48, 0.9);
+        --app-hero-surface: rgba(30, 30, 30, 0.9);
 
         // Detail / hero call to action (light primary) and rating accent
-        --app-cta-bg: #f2f4f8;
-        --app-cta-fg: #0a0e14;
-        --app-cta-hover-bg: #ffffff;
-        --app-cta-meta-fg: #5a6274;
+        --app-cta-bg: #f59e0b;
+        --app-cta-fg: #1a1205;
+        --app-cta-hover-bg: #fbbf24;
+        --app-cta-meta-fg: #4a3a12;
         --app-rating-color: #ffcf5c;
 
         // Source lists and popovers. The selected-row tokens are
@@ -249,7 +249,7 @@
         --app-list-selected-fg: var(--app-selection-color);
         --app-list-selected-outline: transparent;
         --app-popover-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
-        --app-popover-backdrop: rgba(4, 6, 10, 0.5);
+        --app-popover-backdrop: rgba(0, 0, 0, 0.55);
     }
 }
 
