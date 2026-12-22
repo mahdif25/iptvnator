@@ -135,6 +135,8 @@
         min-height: 0;
         overflow: hidden;
         display: flex;
+        // ExtremeOTT: anchors the "Other sources" row.
+        position: relative;
 
         > app-web-player-view {
             flex: 1;
