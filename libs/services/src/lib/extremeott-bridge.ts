@@ -46,6 +46,8 @@ export interface ExtremeOttBridge {
     } | null>;
     pickLiveSource(head: number, id: number): Promise<boolean>;
     check(): Promise<void>;
+    watchStatus(): Promise<{ ok: boolean; result?: { blocked?: boolean } }>;
+    watchContinue(): Promise<{ ok: boolean; result?: { continued?: boolean } }>;
     onChanged(
         listener: (change: { reason: string; id?: number }) => void
     ): () => void;

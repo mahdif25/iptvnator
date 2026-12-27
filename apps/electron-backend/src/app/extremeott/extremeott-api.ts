@@ -91,3 +91,13 @@ export async function refreshConfig(): Promise<ExtremeOttConfig> {
     saveConfig(config);
     return config;
 }
+
+/** Explicit paired-device watch request; no line id or command from the renderer. */
+export async function watchRequest(action: 'status' | 'continue', interaction?: 'ok' | 'pause_play'): Promise<any> {
+    const token = deviceToken();
+    if (!token) throw new ExtremeOttError('This PC is not paired', 401);
+    return read(await fetch(EXTREMEOTT_API + '/watch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action, ...(interaction ? { interaction } : {}) }),
+    }));
+}

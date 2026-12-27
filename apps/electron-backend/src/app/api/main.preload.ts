@@ -1012,6 +1012,8 @@ contextBridge.exposeInMainWorld('extremeott', {
     pickLiveSource: (head: number, id: number) =>
         ipcRenderer.invoke('EXTREMEOTT_LIVE_PICK', head, id),
     check: () => ipcRenderer.invoke('EXTREMEOTT_CHECK'),
+    watchStatus: () => ipcRenderer.invoke('EXTREMEOTT_WATCH_STATUS'),
+    watchContinue: () => ipcRenderer.invoke('EXTREMEOTT_WATCH_CONTINUE'),
     onChanged: (
         listener: (change: { reason: string; id?: number }) => void
     ) => {

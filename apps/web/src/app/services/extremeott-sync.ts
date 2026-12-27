@@ -26,7 +26,25 @@ export async function startExtremeOttSync(injector: Injector): Promise<void> {
         injector.get(WORKSPACE_SHELL_ACTIONS).openAddPlaylistDialog('extremeott');
     }
 
+    let watchDialog: HTMLDialogElement | null = null;
     bridge.onChanged(({ reason }) => {
+        if (reason === 'watch_paused' && !watchDialog) {
+            // Only deliberate button input requests a grant. Automatic config polling never does.
+            const dialog = document.createElement('dialog'); watchDialog = dialog;
+            const title = document.createElement('h2'); title.textContent = 'Still watching?';
+            const message = document.createElement('p'); message.textContent = 'Playback paused after a long period without activity. Press Continue, then Play, or select another channel or title.';
+            const resume = document.createElement('button'); resume.textContent = 'Continue';
+            const change = document.createElement('button'); change.textContent = 'Choose another channel';
+            const close = () => { dialog.close(); dialog.remove(); watchDialog = null; };
+            resume.onclick = async () => { resume.disabled = true; const result = await bridge.watchContinue();
+                if (result.ok && result.result?.continued) { close(); for (const video of document.querySelectorAll('video')) { video.load(); void video.play().catch(() => undefined); } }
+                else { message.textContent = 'Choose another channel or title to continue.'; resume.disabled = false; }
+            };
+            change.onclick = close; dialog.oncancel = close;
+            dialog.append(title, message, resume, change); document.body.append(dialog); dialog.showModal(); resume.focus();
+            return;
+        }
+
         if (reason !== 'playlist') return;
         void (async () => {
             const current = (await bridge.status()).account;

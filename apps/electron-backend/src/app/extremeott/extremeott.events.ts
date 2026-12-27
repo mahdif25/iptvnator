@@ -9,6 +9,7 @@ import {
     deviceMeta,
     postPublic,
     refreshConfig,
+    watchRequest,
 } from './extremeott-api';
 import { onCurrentHost, pairedHostFailed, pairedHosts } from './extremeott-hosts';
 import { ensureLiveGroups, forgetLayout, layout } from './extremeott-layout';
@@ -57,7 +58,7 @@ function account() {
 }
 
 function notify(
-    reason: 'playlist' | 'unpaired' | 'paired' | 'source',
+    reason: 'playlist' | 'unpaired' | 'paired' | 'source' | 'watch_paused' | 'watch_continue',
     id?: number
 ): void {
     for (const window of BrowserWindow.getAllWindows()) {
@@ -98,6 +99,7 @@ async function check(): Promise<void> {
             notify('playlist');
         }
         considerUpdate(config);
+        try { const watch = await watchRequest('status'); if (watch?.result?.blocked) notify('watch_paused'); } catch { /* old panel keeps normal playback */ }
     } catch (error) {
         if (error instanceof ExtremeOttError && error.status === 401) {
             notify('unpaired');
@@ -219,6 +221,11 @@ export function bootstrapExtremeOttEvents(): void {
     ipcMain.handle('EXTREMEOTT_SOURCES', () => []);
 
     ipcMain.handle('EXTREMEOTT_CHECK', () => check());
+    ipcMain.handle('EXTREMEOTT_WATCH_STATUS', async () => { try { return await watchRequest('status'); } catch (error) { return fail(error); } });
+    ipcMain.handle('EXTREMEOTT_WATCH_CONTINUE', async () => {
+        try { const result = await watchRequest('continue', 'ok'); if (result?.result?.continued) notify('watch_continue'); return result; }
+        catch (error) { return fail(error); }
+    });
 
     ipcMain.handle('EXTREMEOTT_LIVE_SOURCES', async (_event, id: number) => {
         if (!deviceToken()) return null;
